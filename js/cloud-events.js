@@ -11,7 +11,7 @@
   function toRow(ev,i){return {title:ev.title||'',event_date:ev.date||'',event_time:ev.time||'',status:ev.status||'Upcoming',description:ev.description||'',photo_url:ev.photo||'',sort_order:Number.isFinite(Number(i))?Number(i):0,updated_at:new Date().toISOString()};}
 
   async function fetchCloudEvents(){
-    const r=await fetch(`${SUPABASE_URL}/rest/v1/events?select=id,title,event_date,event_time,status,description,photo_url,sort_order&order=sort_order.asc,id.asc`,{headers:headers()});
+    const r=await fetch(`${SUPABASE_URL}/rest/v1/events?select=id,title,event_date,event_time,status,description,photo_url,sort_order&order=sort_order.asc,id.asc`,{headers:headers(),cache:'no-store'});
     if(!r.ok)throw new Error(`Cloud events ${r.status}: ${await r.text()}`);
     return (await r.json()).map(fromRow);
   }
@@ -28,7 +28,7 @@
     try{
       const cloud=await fetchCloudEvents();
       // Never blank a browser that still has the safe local backup if the cloud is unexpectedly empty.
-      if(!cloud.length){console.warn('[Twin Arc] Cloud events are empty; preserving current/local event display.');return false;}
+      // An empty successful response is authoritative, including after deleting the final event.
       events=cloud;
       renderCloudEvents();
       console.info(`[Twin Arc] Loaded ${events.length} cloud events`);
@@ -52,9 +52,11 @@
     const ev=events[i];if(!ev||!confirm(`Delete ${ev.title}?`))return;
     const token=await getOwnerAccessToken();if(!token){if(typeof openAdmin==='function')openAdmin();return;}
     if(!ev.id){alert('This event is not linked to the cloud yet. Nothing was deleted.');return;}
-    const r=await fetch(`${SUPABASE_URL}/rest/v1/events?id=eq.${encodeURIComponent(ev.id)}`,{method:'DELETE',headers:headers(token)});
+    const r=await fetch(`${SUPABASE_URL}/rest/v1/events?id=eq.${encodeURIComponent(ev.id)}`,{method:'DELETE',headers:{...headers(token),Prefer:'return=representation'}});
     if(!r.ok){console.error('[Twin Arc] Cloud event delete failed',await r.text());alert('Cloud delete failed. Please try again.');return;}
-    await loadCloudEvents();
+    const deleted=await r.json();
+    if(!Array.isArray(deleted)||deleted.length!==1){alert('No event was deleted. Please sign in again and retry.');return;}
+    if(!await loadCloudEvents()){alert('Event deleted, but refresh failed. Please reload.');}
   };
 
   // Capture submit before the original local-storage handler so cloud is authoritative.
@@ -64,14 +66,16 @@
     const idx=document.getElementById('eventEditIndex').value;
     const old=idx!==''?events[Number(idx)]:{};
     try{
-      const poster=await uploadPosterIfNeeded(eventPhotoPreview.src||'',token,old&&old.id);
+      const poster=await uploadPosterIfNeeded(eventPhotoPreview.getAttribute('src')||'',token,old&&old.id);
       const ev={title:document.getElementById('eventTitle').value.trim(),date:document.getElementById('eventDate').value.trim(),time:document.getElementById('eventTime').value.trim(),status:document.getElementById('eventStatus').value,description:document.getElementById('eventDescription').value.trim(),photo:poster};
       const payload=toRow(ev,idx===''?events.length:Number(idx));
       let url=`${SUPABASE_URL}/rest/v1/events`,method='POST';
       if(old&&old.id){url+=`?id=eq.${encodeURIComponent(old.id)}`;method='PATCH';}
       const r=await fetch(url,{method,headers:{...headers(token),Prefer:'return=representation'},body:JSON.stringify(payload)});
       if(!r.ok)throw new Error(`Event save failed (${r.status}): ${await r.text()}`);
-      eventManager.hidden=true;resetEventManager();await loadCloudEvents();
+      const saved=await r.json();
+      if(!Array.isArray(saved)||saved.length!==1)throw new Error('No event was saved. Please sign in again and retry.');
+      eventManager.hidden=true;resetEventManager();if(!await loadCloudEvents())alert('Event saved, but refresh failed. Please reload.');
     }catch(err){console.error('[Twin Arc] Cloud event save failed',err);alert(err.message||'Event cloud save failed. Please try again.');}
   },true);
 
