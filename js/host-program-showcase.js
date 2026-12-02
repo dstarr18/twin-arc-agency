@@ -104,7 +104,7 @@
 
   async function loadRows(){
     try{
-      const r=await fetch(`${API}/rest/v1/${TABLE}?select=*&order=sort_order.asc,id.asc`,{headers:{apikey:KEY,Authorization:`Bearer ${KEY}`}});
+      const r=await fetch(`${API}/rest/v1/${TABLE}?select=*&order=sort_order.asc,id.asc`,{cache:'no-store',headers:{apikey:KEY,Authorization:`Bearer ${KEY}`}});
       if(!r.ok)throw new Error(await r.text());
       rows=await r.json();
       render();
@@ -118,10 +118,11 @@
     if($('programShowcaseModal'))return;
     const m=document.createElement('div');
     m.id='programShowcaseModal';m.className='program-showcase-modal';m.hidden=true;
-    m.innerHTML=`<div class="program-showcase-backdrop" data-ps-close></div><section class="program-showcase-dialog"><button class="program-showcase-close" type="button" data-ps-close>×</button><p class="eyebrow">OWNER HOST PROGRAM EDITOR</p><h2 id="programShowcaseModalTitle">Edit Feature</h2><form id="programShowcaseForm" class="program-showcase-form"><label>Title<input id="programShowcaseTitle" maxlength="80" required></label><label>Caption / Description<textarea id="programShowcaseCaption" maxlength="500"></textarea></label><label>Photo<input id="programShowcasePhoto" type="file" accept="image/*"><img id="programShowcasePreview" class="program-showcase-preview" alt="Preview" hidden></label><p id="programShowcaseStatus" class="program-showcase-status"></p><div class="program-showcase-form-actions"><button class="btn btn-primary" type="submit">Save</button><button class="btn btn-secondary" type="button" data-ps-close>Cancel</button></div></form></section>`;
+    m.innerHTML=`<div class="program-showcase-backdrop" data-ps-close></div><section class="program-showcase-dialog"><button class="program-showcase-close" type="button" data-ps-close>×</button><p class="eyebrow">OWNER HOST PROGRAM EDITOR</p><h2 id="programShowcaseModalTitle">Edit Feature</h2><form id="programShowcaseForm" class="program-showcase-form"><label>Title<input id="programShowcaseTitle" maxlength="80" required></label><label>Caption / Description<textarea id="programShowcaseCaption" maxlength="500"></textarea></label><label>Photo<input id="programShowcasePhoto" type="file" accept="image/*"><img id="programShowcasePreview" class="program-showcase-preview" alt="Preview" hidden></label><p id="programShowcaseStatus" class="program-showcase-status"></p><div class="program-showcase-form-actions"><button class="btn btn-primary" type="submit">Save</button><button class="btn btn-secondary" type="button" data-ps-close>Cancel</button><button class="btn btn-secondary" id="programShowcaseDelete" type="button" style="background:#a51e36;color:white" hidden>Delete Announcement</button></div></form></section>`;
     document.body.appendChild(m);
     m.querySelectorAll('[data-ps-close]').forEach(x=>x.onclick=closeModal);
     $('programShowcaseForm').onsubmit=saveCard;
+    $('programShowcaseDelete').onclick=clearAnnouncement;
     $('programShowcasePhoto').onchange=()=>{const f=$('programShowcasePhoto').files?.[0],img=$('programShowcasePreview');if(f){img.src=URL.createObjectURL(f);img.hidden=false;}};
   }
 
@@ -130,6 +131,7 @@
     buildModal();editingId=id;
     const row=rows.find(x=>x.id===id);if(!row)return;
     $('programShowcaseModalTitle').textContent=Number(row.sort_order)===10?'Edit Top Hosts':'Edit Announcement';
+    $('programShowcaseDelete').hidden=Number(row.sort_order)===10;
     $('programShowcaseTitle').value=row.title||'';
     $('programShowcaseCaption').value=row.caption||'';
     $('programShowcasePhoto').value='';
@@ -150,6 +152,31 @@
     const r=await fetch(`${API}/storage/v1/object/${BUCKET}/${path}`,{method:'POST',headers:{apikey:KEY,Authorization:`Bearer ${token}`,'Content-Type':file.type||'application/octet-stream','x-upsert':'false'},body:file});
     if(!r.ok)throw new Error(await r.text());
     return `${API}/storage/v1/object/public/${BUCKET}/${path}`;
+  }
+
+  async function clearAnnouncement(){
+    const id=editingId,row=rows.find(x=>x.id===id);
+    if(!owner()||!row||Number(row.sort_order)===10)return;
+    if(!confirm('Delete this announcement? The slot will be available for a new post.'))return;
+    const form=$('programShowcaseForm'),buttons=[...form.querySelectorAll('button')];
+    buttons.forEach(b=>b.disabled=true);
+    try{
+      const token=typeof getOwnerAccessToken==='function'?await getOwnerAccessToken():null;
+      if(!token||!owner()||editingId!==id)throw new Error('Owner session expired or editor closed.');
+      const slots=rows.filter(x=>Number(x.sort_order)!==10).sort((a,b)=>Number(a.sort_order)-Number(b.sort_order));
+      const index=slots.findIndex(x=>x.id===id);
+      if(index<0||index>=6)throw new Error('Invalid announcement slot.');
+      const payload={title:'Announcement '+(index+1),caption:'',photo_url:null,updated_at:new Date().toISOString()};
+      $('programShowcaseStatus').textContent='Deleting…';
+      const r=await fetch(`${API}/rest/v1/${TABLE}?id=eq.${id}&sort_order=neq.10`,{method:'PATCH',headers:{apikey:KEY,Authorization:`Bearer ${token}`,'Content-Type':'application/json',Prefer:'return=representation'},body:JSON.stringify(payload)});
+      if(!r.ok)throw new Error(await r.text());
+      const result=await r.json();
+      if(result.length!==1||result[0].photo_url!==null)throw new Error('Announcement was not cleared.');
+      rows=rows.map(x=>x.id===id?result[0]:x);
+      render();
+      if(editingId===id)closeModal();
+    }catch(err){$('programShowcaseStatus').textContent=err.message||'Could not delete announcement.';}
+    finally{buttons.forEach(b=>b.disabled=false);}
   }
 
   async function saveCard(e){
