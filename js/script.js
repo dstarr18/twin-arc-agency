@@ -75,7 +75,7 @@
   load('js/owner-page-edit-ui-fix.js?v=20261101b');
   load('js/safe-page-navigation-v2.js?v=20261101b');
   load('js/host-program-edit-position-fix.js?v=20261101a');
-  load('js/host-program-showcase.js?v=20261101a');
+  load('js/host-program-showcase.js?v=20261202delete');
   load('js/announcement-photo-lightbox.js?v=20261101a');
   load('js/host-program-notes.js?v=20261101a');
   load('js/script-core-v11.js',()=>{
