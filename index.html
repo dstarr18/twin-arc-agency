@@ -9,6 +9,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&family=Orbitron:wght@600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/style.css" />
+<style>@media(min-width:901px){.sheet-toolbar{grid-template-columns:1.25fr 1fr 1fr 1fr}} @media(min-width:601px) and (max-width:900px){.sheet-toolbar{grid-template-columns:repeat(2,minmax(0,1fr))}} #perfHourTarget{cursor:default}</style>
 </head>
 <body>
   <header class="site-header">
@@ -92,7 +93,7 @@
         <p class="perf-message" id="perfMessage">Search a Spark ID above, or click <strong>Dashboard</strong> on any host card.</p>
         <div id="perfDashboard">
           <div class="perf-host-head"><img id="perfHostPhoto" src="images/twin-arc-logo-v7.png" alt="Host"><div><p class="eyebrow">TWIN ARC HOST</p><h3 id="perfHostName">Select a host</h3><p id="perfHostId" class="host-id">Search a Spark ID to load records.</p><span id="perfHostStatus" class="status-pill">Waiting</span></div></div>
-          <div class="sheet-toolbar"><label>Month / Year <input id="perfMonth" type="text" placeholder="Type month and year"></label><label>Weekly Coin Target <input id="perfCoinTarget" type="number" min="0" value="2800"></label><label>Required Days <input id="perfDaysTarget" type="number" min="0" max="7" value="5"></label></div>
+          <div class="sheet-toolbar"><label>Month / Year <input id="perfMonth" type="text" placeholder="Type month and year"></label><label>Weekly Coin Target <input id="perfCoinTarget" type="number" min="0" value="2800"></label><label>Required Days <input id="perfDaysTarget" type="number" min="0" max="7" value="5"></label><label>Weekly Hour Target <input id="perfHourTarget" type="text" value="13 Hours" readonly aria-label="Weekly minimum streaming hours: 13 hours"></label></div>
           <div class="quota-sheet-wrap"><table class="quota-sheet" id="quotaSheet"><thead id="quotaHead"></thead><tbody id="quotaBody"></tbody></table></div>
           <p class="sheet-hint">Click a weekly column to add or edit its record.</p>
           <div class="perf-kpis compact monthly-kpis"><div><span>Monthly Coins</span><strong id="monthCoins">0</strong></div><div><span>Total Days</span><strong id="monthDays">0</strong></div><div><span>Total Hours</span><strong id="monthHours">0h</strong></div><div><span>Quota Weeks</span><strong id="monthQuota">0</strong></div></div>
