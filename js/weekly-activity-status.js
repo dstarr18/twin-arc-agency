@@ -105,11 +105,11 @@
     try{
       if(typeof currentPerfHost==='undefined'||currentPerfHost<0||typeof hosts==='undefined'||typeof getHostData!=='function')return;
       const h=hosts[currentPerfHost],d=getHostData();if(!h?.id)return;
-      const r=await originalFetch(`${SUPABASE_URL}/rest/v1/host_weekly_records?host_id=eq.${encodeURIComponent(h.id)}&select=id,month_year,week_key,week_label,extra_date,coins_received,streaming_days,streaming_hours,notes,activity_status,updated_at&order=updated_at.desc`,{headers:{apikey:SUPABASE_KEY,Authorization:`Bearer ${SUPABASE_KEY}`}});if(!r.ok)return;
+      const r=await originalFetch(`${SUPABASE_URL}/rest/v1/host_weekly_records?host_id=eq.${encodeURIComponent(h.id)}&select=id,month_year,week_key,week_label,extra_date,coins_received,streaming_days,streaming_hours,notes,activity_status,quota_status_override,updated_at&order=updated_at.desc`,{headers:{apikey:SUPABASE_KEY,Authorization:`Bearer ${SUPABASE_KEY}`}});if(!r.ok)return;
       const rows=await r.json(),bySlot={};
       rows.forEach(x=>{const i=Number(String(x.week_key||'').replace('slot',''));if(i>=0&&i<5&&!bySlot[x.week_key])bySlot[x.week_key]=x;});
       d.headers=['','','','',''];d.records={};
-      Object.values(bySlot).forEach(x=>{const i=Number(String(x.week_key).replace('slot',''));d.headers[i]=x.week_label||x.extra_date||'';d.records[x.week_key]={id:x.id,coins:Number(x.coins_received||0),days:Number(x.streaming_days||0),hours:Number(x.streaming_hours||0),notes:x.notes||'',activityStatus:x.activity_status||'Active',coinTarget:Number(document.getElementById('perfCoinTarget')?.value||2800),daysTarget:Number(document.getElementById('perfDaysTarget')?.value||5)};});
+      Object.values(bySlot).forEach(x=>{const i=Number(String(x.week_key).replace('slot',''));d.headers[i]=x.week_label||x.extra_date||'';d.records[x.week_key]={id:x.id,coins:Number(x.coins_received||0),days:Number(x.streaming_days||0),hours:Number(x.streaming_hours||0),notes:x.notes||'',activityStatus:x.activity_status||'Active',quotaOverride:x.quota_status_override||'auto',coinTarget:Number(document.getElementById('perfCoinTarget')?.value||2800),daysTarget:Number(document.getElementById('perfDaysTarget')?.value||5)};});
       const newest=rows[0];if(newest?.month_year)d.month=newest.month_year;
       const perfMonth=document.getElementById('perfMonth');if(perfMonth)perfMonth.value=d.month||'';
       if(typeof savePerformance==='function')savePerformance();if(typeof renderQuotaSheet==='function')renderQuotaSheet();
