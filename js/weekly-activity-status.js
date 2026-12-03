@@ -141,3 +141,21 @@
     setTimeout(async()=>{applyDashToLocalRecord();await loadAllWeeksForCurrentHost();},250);
   },true);
 })();
+
+
+(function(){
+ const toolbar=document.querySelector('.sheet-toolbar');if(!toolbar)return;
+ const label=document.createElement('label');label.textContent='Weekly Hour Target';
+ const field=document.createElement('input');field.type='number';field.min='0';field.max='168';field.step='0.25';field.value='13';field.readOnly=true;label.appendChild(field);toolbar.appendChild(label);
+ const style=document.createElement('style');style.textContent='@media(min-width:901px){.sheet-toolbar{grid-template-columns:repeat(4,minmax(0,1fr))}} .quota-override-select{max-width:100%;font:inherit;color:inherit;background:#15162b;border:1px solid #666;border-radius:5px;padding:4px}';document.head.appendChild(style);
+ const owner=()=>typeof adminUnlocked!=='undefined'&&adminUnlocked;
+ const api=SUPABASE_URL+'/rest/v1/site_content?id=eq.1&select=weekly_hour_target';
+ const headers={apikey:SUPABASE_KEY,Authorization:'Bearer '+SUPABASE_KEY};
+ let loaded=false,busy=false;window.twinArcHourTarget=13;
+ function sync(){field.readOnly=!owner()||!loaded||busy;}
+ async function loadTarget(){try{const res=await fetch(api,{headers,cache:'no-store'});if(!res.ok)throw Error('Target load failed');const rows=await res.json();if(rows.length!==1)throw Error('Target missing');window.twinArcHourTarget=Number(rows[0].weekly_hour_target);field.value=window.twinArcHourTarget;loaded=true;renderQuotaSheet();}catch(e){console.warn(e);}finally{sync();}}
+ field.addEventListener('change',async()=>{const v=Number(field.value);if(!owner()||!loaded||busy||field.value===''||!Number.isFinite(v)||v<0||v>168){field.value=window.twinArcHourTarget;return;}busy=true;sync();try{const token=await getOwnerAccessToken();if(!token||!owner())throw Error('Owner login required');const res=await fetch(api,{method:'PATCH',headers:{...headers,Authorization:'Bearer '+token,'Content-Type':'application/json',Prefer:'return=representation'},body:JSON.stringify({weekly_hour_target:v})});if(!res.ok)throw Error('Could not save hour target');const rows=await res.json();if(rows.length!==1||Number(rows[0].weekly_hour_target)!==v)throw Error('Target not saved');window.twinArcHourTarget=v;renderQuotaSheet();}catch(e){alert(e.message);}finally{busy=false;field.value=window.twinArcHourTarget;sync();}});
+ const button=document.getElementById('adminModeBtn');if(button)new MutationObserver(()=>{sync();renderQuotaSheet();}).observe(button,{attributes:true,attributeFilter:['class']});
+ const original=renderQuotaSheet;renderQuotaSheet=function(){original();sync();if(!owner()||currentPerfHost<0)return;const d=getHostData();const row=[...document.querySelectorAll('#quotaBody tr')].find(x=>x.querySelector('.row-title')?.textContent==='Status');if(!row)return;row.querySelectorAll('[data-slot]').forEach(cell=>{const rec=d.records['slot'+cell.dataset.slot];if(!rec?.id)return;const select=document.createElement('select');select.className='quota-override-select';select.setAttribute('aria-label','Quota status');[['auto','Auto: '+statusFor({...rec,quotaOverride:'auto'})],['achieved','QUOTA ACHIEVED'],['incomplete','INCOMPLETE']].forEach(([v,t])=>{const o=document.createElement('option');o.value=v;o.textContent=t;select.appendChild(o);});select.value=rec.quotaOverride||'auto';select.addEventListener('click',e=>e.stopPropagation());select.addEventListener('change',async e=>{e.stopPropagation();const v=select.value;select.disabled=true;try{const token=await getOwnerAccessToken();if(!token||!owner())throw Error('Owner login required');const res=await fetch(SUPABASE_URL+'/rest/v1/host_weekly_records?id=eq.'+encodeURIComponent(rec.id)+'&select=id,quota_status_override',{method:'PATCH',headers:{...headers,Authorization:'Bearer '+token,'Content-Type':'application/json',Prefer:'return=representation'},body:JSON.stringify({quota_status_override:v})});if(!res.ok)throw Error('Could not save quota status');const rows=await res.json();if(rows.length!==1||rows[0].quota_status_override!==v)throw Error('Status not saved');rec.quotaOverride=v;await loadPerformanceForCurrentHost();}catch(e){alert(e.message);}finally{renderQuotaSheet();}});cell.replaceChildren(select);});};
+ loadTarget();
+})();
