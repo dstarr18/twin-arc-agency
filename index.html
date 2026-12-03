@@ -185,5 +185,22 @@
 
   <footer><img src="images/twin-arc-logo-v7.png" alt="Twin Arc Agency"><p><strong>TWIN ARC AGENCY</strong><br>Where Talents Connect. Where Stars Rise.</p><p class="copyright">© <span id="year"></span> Twin Arc Agency. All rights reserved.</p></footer>
   <script src="js/script.js"></script>
+<script>
+(function(){
+const field=document.getElementById('perfHourTarget'), ownerButton=document.getElementById('adminModeBtn');
+if(!field||!ownerButton)return;
+const api='https://uhcfsdsdlqcqadkhlzkg.supabase.co/rest/v1/site_content?id=eq.1&select=weekly_hour_target';
+const key='sb_publishable_1tdi3y-UoBBnHKFsW1MFcw_vyRBbdgA';
+let saved=13,loaded=false,busy=false;
+const owner=()=>ownerButton.classList.contains('is-unlocked');
+function sync(){field.readOnly=!owner()||!loaded||busy;}
+function show(){field.value=String(saved)+' Hours';}
+async function load(){try{const r=await fetch(api,{cache:'no-store',headers:{apikey:key,Authorization:'Bearer '+key}});if(!r.ok)throw Error('Load failed');const rows=await r.json();if(rows.length!==1)throw Error('Missing setting');saved=Number(rows[0].weekly_hour_target);loaded=true;show();}catch(e){field.value='Unavailable';}finally{sync();}}
+field.addEventListener('focus',()=>{if(owner()&&loaded&&!busy)field.value=String(saved);});
+field.addEventListener('blur',async()=>{if(!owner()||!loaded||busy){show();return;}const raw=field.value.trim(),v=Number(raw.replace(/\s*Hours$/i,''));if(!raw||!Number.isFinite(v)||v<0||v>168){show();alert('Enter a valid weekly target from 0 to 168 hours.');return;}if(v===saved){show();return;}busy=true;sync();try{const token=typeof getOwnerAccessToken==='function'?await getOwnerAccessToken():null;if(!token||!owner())throw Error('Owner sign-in required.');const r=await fetch(api,{method:'PATCH',headers:{apikey:key,Authorization:'Bearer '+token,'Content-Type':'application/json',Prefer:'return=representation'},body:JSON.stringify({weekly_hour_target:v})});if(!r.ok)throw Error('Could not save target.');const rows=await r.json();if(rows.length!==1||Number(rows[0].weekly_hour_target)!==v)throw Error('Target was not saved.');saved=v;}catch(e){alert(e.message);}finally{busy=false;show();sync();}});
+field.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();field.blur();}});
+new MutationObserver(sync).observe(ownerButton,{attributes:true,attributeFilter:['class']});sync();load();
+})();
+</script>
 </body>
 </html>
