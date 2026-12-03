@@ -78,7 +78,7 @@
   load('js/host-program-showcase.js?v=20261202delete');
   load('js/announcement-photo-lightbox.js?v=20261101a');
   load('js/host-program-notes.js?v=20261101a');
-  load('js/script-core-v11.js',()=>{
+  load('js/script-core-v11.js?v=20261203quota',()=>{
     load('js/dashboard-navigation-fix.js?v=20261102c');
     load('js/host-persistence-patch.js',()=>{
       installCloudDelete();
