@@ -52,3 +52,6 @@
 #recognition .recognition-message-text{white-space:pre-wrap;overflow-wrap:anywhere;font-size:18px;line-height:1.65;min-height:100px}
 #recognition #recognitionMessageInput{box-sizing:border-box;width:100%;min-height:160px;resize:vertical;font:inherit;color:inherit;background:#151127;border:1px solid #8060ad;border-radius:8px;padding:12px}
 #recognition #recognitionMessageEditor[hidden]{display:none!important}
+
+#recognition .recognition-ranks .recognition-card strong{margin-top:23px}
+#recognition .recognition-ranks .recognition-card p{height:33px;min-height:33px}
