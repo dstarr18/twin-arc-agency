@@ -60,3 +60,6 @@
 #recognition .recognition-message-text{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain}
 #recognition #recognitionMessageEditor:not([hidden]){position:absolute;inset:12px;display:flex;flex-direction:column;gap:6px;background:#30204e;padding:8px;overflow:auto;z-index:2}
 #recognition #recognitionMessageInput{flex:1;min-height:70px;resize:none}
+
+#recognition .recognition-message{height:auto;min-height:420px;max-height:none;overflow:visible}
+#recognition .recognition-message-text{flex:1;overflow:visible;min-height:0}
