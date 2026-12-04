@@ -56,16 +56,16 @@
   }
 
   function inject(){
-    const program=$('program');
+    const program=$('recognition');
     if(!program||$('hostProgramShowcase'))return false;
     const wrap=document.createElement('div');
     wrap.id='hostProgramShowcase';
     wrap.className='program-showcase';
     wrap.innerHTML=`
       <div class="program-showcase-head">
-        <p class="eyebrow">HOST PROGRAM FEATURES</p>
+        <p class="eyebrow">CELEBRATING EXCELLENCE</p>
         <h3>Recognition & Announcements</h3>
-        <p>Showcase standout hosts and keep important Host Program announcements visible in one place.</p>
+        <p>Celebrating our weekly top hosts, special recognition and agency updates.</p>
       </div>
       <div class="program-showcase-layout" id="programShowcaseGrid"></div>`;
     program.appendChild(wrap);
@@ -94,13 +94,15 @@
   function render(){
     const grid=$('programShowcaseGrid');
     if(!grid)return;
-    const sorted=[...rows].sort((a,b)=>(Number(a.sort_order)||0)-(Number(b.sort_order)||0)||(a.id-b.id));
-    const top=sorted.find(r=>Number(r.sort_order)===10)||sorted[0];
-    const announcements=sorted.filter(r=>r.id!==top?.id).slice(0,6);
-    while(announcements.length<6)announcements.push(null);
-    grid.innerHTML=`${topCard(top)}<section class="program-announcements"><div class="program-announcements-head"><h4>Announcement</h4><span>6 slots</span></div><div class="program-announcement-grid">${announcements.map((r,i)=>announcementCard(r,i)).join('')}</div></section>`;
+    const sorted=[...rows].sort((a,b)=>a.sort_order-b.sort_order);
+    const ranks=Array.from({length:10},(_,i)=>sorted.find(r=>r.sort_order===100+i)||{id:10001+i,sort_order:100+i,title:'',caption:'',photo_url:null});
+    const special=sorted.find(r=>r.sort_order===110)||{id:10011,sort_order:110,title:'Special Recognition',caption:'',photo_url:null};
+    const announcements=sorted.filter(r=>r.sort_order>=20&&r.sort_order<=70);
+    const card=(r,label)=>`<article class="recognition-card"><h4>${esc(label)}</h4><div class="recognition-media program-announcement-media">${r.photo_url?`<img src="${esc(r.photo_url)}" alt="${esc(r.title)}">`:'<span>Photo coming soon</span>'}</div><strong>${esc(r.title||'')}</strong><p>${esc(r.caption||'')}</p><div class="program-card-actions"><button class="mini-btn" data-showcase-edit="${r.id}">Upload / Edit</button></div></article>`;
+    grid.innerHTML=`<h3>Top 10 Hosts of the Week</h3><div class="recognition-ranks">${ranks.map((r,i)=>card(r,'TOP '+(i+1))).join('')}</div><div class="recognition-lower"><div><h3>Special Recognition</h3>${card(special,'Weekly Winner')}</div><div class="program-announcements"><h3>Announcements</h3><div class="recognition-announcements">${announcements.map((r,i)=>card(r,'Announcement '+(i+1))).join('')}</div></div></div>`;
     grid.querySelectorAll('[data-showcase-edit]').forEach(b=>b.onclick=()=>openModal(Number(b.dataset.showcaseEdit)));
   }
+  function findRow(id){return rows.find(x=>x.id===id)||(id>=10001&&id<=10011?{id,sort_order:id-9901,title:id===10011?'Special Recognition':'Top '+(id-10000),caption:'',photo_url:null}:null);}
 
   async function loadRows(){
     try{
@@ -129,9 +131,9 @@
   function openModal(id){
     if(!owner())return;
     buildModal();editingId=id;
-    const row=rows.find(x=>x.id===id);if(!row)return;
-    $('programShowcaseModalTitle').textContent=Number(row.sort_order)===10?'Edit Top Hosts':'Edit Announcement';
-    $('programShowcaseDelete').hidden=Number(row.sort_order)===10;
+    const row=findRow(id);if(!row)return;
+    $('programShowcaseModalTitle').textContent=row.sort_order>=100?'Edit Recognition':'Edit Announcement';
+    $('programShowcaseDelete').hidden=!rows.some(x=>x.id===id);$('programShowcaseDelete').textContent='Clear Slot';
     $('programShowcaseTitle').value=row.title||'';
     $('programShowcaseCaption').value=row.caption||'';
     $('programShowcasePhoto').value='';
@@ -157,16 +159,16 @@
   async function clearAnnouncement(){
     const id=editingId,row=rows.find(x=>x.id===id);
     if(!owner()||!row||Number(row.sort_order)===10)return;
-    if(!confirm('Delete this announcement? The slot will be available for a new post.'))return;
+    if(!confirm('Clear this recognition or announcement? The slot will be available for a new post.'))return;
     const form=$('programShowcaseForm'),buttons=[...form.querySelectorAll('button')];
     buttons.forEach(b=>b.disabled=true);
     try{
       const token=typeof getOwnerAccessToken==='function'?await getOwnerAccessToken():null;
       if(!token||!owner()||editingId!==id)throw new Error('Owner session expired or editor closed.');
-      const slots=rows.filter(x=>Number(x.sort_order)!==10).sort((a,b)=>Number(a.sort_order)-Number(b.sort_order));
+      const slots=rows.filter(x=>x.sort_order>=20&&x.sort_order<=70).sort((a,b)=>a.sort_order-b.sort_order);
       const index=slots.findIndex(x=>x.id===id);
-      if(index<0||index>=6)throw new Error('Invalid announcement slot.');
-      const payload={title:'Announcement '+(index+1),caption:'',photo_url:null,updated_at:new Date().toISOString()};
+      if(index<0&&row.sort_order<100)throw new Error('Invalid slot.');
+      const payload={title:row.sort_order>=100?(row.sort_order===110?'Special Recognition':'Top '+(row.sort_order-99)):'Announcement '+(index+1),caption:'',photo_url:null,updated_at:new Date().toISOString()};
       $('programShowcaseStatus').textContent='Deleting…';
       const r=await fetch(`${API}/rest/v1/${TABLE}?id=eq.${id}&sort_order=neq.10`,{method:'PATCH',headers:{apikey:KEY,Authorization:`Bearer ${token}`,'Content-Type':'application/json',Prefer:'return=representation'},body:JSON.stringify(payload)});
       if(!r.ok)throw new Error(await r.text());
@@ -190,10 +192,10 @@
       const file=$('programShowcasePhoto').files?.[0];
       const payload={title,caption,updated_at:new Date().toISOString()};
       if(file)payload.photo_url=await uploadPhoto(file,token);
-      const r=await fetch(`${API}/rest/v1/${TABLE}?id=eq.${editingId}`,{method:'PATCH',headers:{apikey:KEY,Authorization:`Bearer ${token}`,'Content-Type':'application/json',Prefer:'return=representation'},body:JSON.stringify(payload)});
+      const id=editingId;const existing=rows.some(x=>x.id===id);if(!existing){payload.id=id;payload.sort_order=findRow(id).sort_order;}const r=await fetch(`${API}/rest/v1/${TABLE}${existing?'?id=eq.'+id:''}`,{method:existing?'PATCH':'POST',headers:{apikey:KEY,Authorization:`Bearer ${token}`,'Content-Type':'application/json',Prefer:'return=representation'},body:JSON.stringify(payload)});
       if(!r.ok)throw new Error(await r.text());
       const updated=(await r.json())[0];
-      rows=rows.map(x=>x.id===editingId?updated:x);
+      if(!updated||updated.id!==id)throw new Error('Save not verified');rows=existing?rows.map(x=>x.id===id?updated:x):[...rows,updated];
       render();
       $('programShowcaseStatus').textContent='Saved.';
       setTimeout(closeModal,350);
