@@ -18,7 +18,7 @@
     </a>
     <button class="menu-toggle" aria-label="Open navigation" aria-expanded="false">☰</button>
     <nav class="nav-links">
-      <a href="#home">Home</a><a href="#about">About</a><a href="#hosts">Our Hosts</a><a href="#recognition">Recognition &amp; Announcements</a><a href="#program">Host Program</a><a href="#events">Events</a><a href="#join" class="nav-cta">Join Us</a><button class="admin-nav-btn" id="adminModeBtn" type="button" onclick="var m=document.getElementById('adminModal');if(m){m.hidden=false;m.removeAttribute('hidden');m.setAttribute('aria-hidden','false');m.style.display='grid';}return false;">Owner Login</button>
+      <a href="#home">Home</a><a href="#about">About</a><a href="#hosts">Our Hosts</a><a href="#recognition">Recognition</a><a href="#announcements">Announcements</a><a href="#program">Host Program</a><a href="#events">Events</a><a href="#join" class="nav-cta">Join Us</a><button class="admin-nav-btn" id="adminModeBtn" type="button" onclick="var m=document.getElementById('adminModal');if(m){m.hidden=false;m.removeAttribute('hidden');m.setAttribute('aria-hidden','false');m.style.display='grid';}return false;">Owner Login</button>
     </nav>
   </header>
 
@@ -107,6 +107,7 @@
     </section>
 
     <section class="section" id="recognition" hidden></section>
+    <section class="section" id="announcements" hidden></section>
     <section class="section split" id="program">
       <div class="reveal"><p class="eyebrow">HOST PROGRAM</p><h2>Your Talent. Our Support.</h2><p>Whether you're new to live streaming or already building an audience, Twin Arc gives you a home where your personality and talent can grow.</p><ul class="check-list"><li>Creator and streaming guidance</li><li>Agency events and collaborations</li><li>Host recognition and community support</li><li>Opportunities for active and consistent hosts</li></ul></div>
       <div class="agency-founder-panel reveal">
@@ -184,6 +185,6 @@
   <div class="profile-modal" id="profileModal" hidden aria-hidden="true"><div class="profile-backdrop" data-close-profile></div><article class="profile-dialog" role="dialog" aria-modal="true" aria-labelledby="profileName"><button class="profile-close" type="button" data-close-profile aria-label="Close profile">×</button><img id="profilePhoto" alt="Host profile"><div class="profile-content"><p class="eyebrow">TWIN ARC HOST</p><h2 id="profileName"></h2><p class="host-id" id="profileSpark"></p><p id="profileMeta"></p><p id="profileBio"></p><a class="btn btn-secondary" id="profileSocial" target="_blank" rel="noopener" hidden>View Social Profile</a></div></article></div>
 
   <footer><img src="images/twin-arc-logo-v7.png" alt="Twin Arc Agency"><p><strong>TWIN ARC AGENCY</strong><br>Where Talents Connect. Where Stars Rise.</p><p class="copyright">© <span id="year"></span> Twin Arc Agency. All rights reserved.</p></footer>
-  <script src="js/script.js?v=20261203recognition2"></script>
+  <script src="js/script.js?v=20261203recognition3"></script>
 </body>
 </html>
