@@ -15,3 +15,17 @@
 .recognition-card p{white-space:pre-wrap;color:#c6b8da}
 #recognition .program-notes-text{white-space:pre-wrap}
 @media(max-width:700px){.recognition-ranks{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.recognition-lower{grid-template-columns:1fr}}
+
+/* Keep the photo geometry independent of the intrinsic image dimensions. */
+#recognition .recognition-media{position:relative;display:block;flex:none;min-height:0;height:auto;aspect-ratio:1;overflow:hidden}
+#recognition .recognition-media img{position:absolute;inset:0;width:100%;height:100%;max-width:100%;max-height:100%;object-fit:contain!important;object-position:center}
+#recognition .recognition-media>span{position:absolute;inset:0;display:grid;place-items:center;padding:8px;font-size:13px}
+#recognition .program-announcements{height:auto!important;max-height:none!important;min-height:0!important;overflow:visible!important}
+#recognition .recognition-ranks{align-items:stretch}
+#recognition .recognition-ranks .recognition-card{display:flex;flex-direction:column;align-items:stretch}
+#recognition .recognition-ranks .recognition-card h4{font-size:15px;line-height:20px;margin:4px 0 10px}
+#recognition .recognition-ranks .recognition-card strong{font-size:13px;line-height:18px;height:18px;min-height:18px;margin:8px 0 3px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#recognition .recognition-ranks .recognition-card p{font-size:12px;line-height:16px;height:48px;min-height:48px;margin:3px 0 8px;overflow:auto}
+#recognition .recognition-ranks .program-card-actions{margin-top:auto;padding-top:6px}
+#recognition .recognition-ranks .program-card-actions button{font-size:12px;min-height:34px}
+#recognition .recognition-lower .recognition-card strong:empty{display:none}
