@@ -38,3 +38,12 @@
 #recognition .recognition-lower{grid-template-columns:minmax(0,560px);justify-content:center}
 #recognition .ranking-controls{justify-content:center;align-items:center;flex-wrap:wrap;margin:0 auto 18px;max-width:480px}
 @media(max-width:700px){#announcements .recognition-announcements{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}}
+
+#recognition .recognition-lower{grid-template-columns:repeat(2,minmax(0,1fr));max-width:1120px;margin:18px auto 0;align-items:stretch}
+#announcements .recognition-announcements{align-items:stretch}
+#announcements .recognition-card,#recognition .recognition-lower .recognition-card{display:flex;flex-direction:column;align-items:stretch;min-width:0}
+#announcements .recognition-card h4,#recognition .recognition-lower .recognition-card h4{font-size:15px;line-height:20px;height:40px;display:grid;place-items:center;margin:4px 0 10px;overflow:hidden}
+#announcements .recognition-card strong{font-size:13px;line-height:18px;height:36px;min-height:36px;margin:8px 0 3px;overflow:auto}
+#announcements .recognition-card p,#recognition .recognition-lower .recognition-card p{font-size:12px;line-height:16px;height:48px;min-height:48px;margin:3px 0 8px;overflow:auto}
+#announcements .program-card-actions,#recognition .recognition-lower .program-card-actions{margin-top:auto;padding-top:6px}
+@media(max-width:700px){#recognition .recognition-lower{grid-template-columns:1fr}}
