@@ -17,12 +17,15 @@
     document.head.appendChild(s);
   }
 
+  let visible=true,loaded=false;
+  function applyVisibility(value){visible=value;const el=logo()?.closest('.agency-logo-side');if(el)el.hidden=!value;const b=document.querySelector('#program .program-logo-toggle');if(b){b.textContent=value?'Hide Logo':'Show Logo';b.disabled=!loaded;}}
+  async function toggleLogo(){if(!owner()||!loaded)return;const token=typeof getOwnerAccessToken==='function'?await getOwnerAccessToken():null;if(!token){alert('Please sign in again.');return;}const b=document.querySelector('#program .program-logo-toggle');b.disabled=true;try{const next=!visible;const r=await fetch(API+'/rest/v1/site_content?id=eq.1&select=program_logo_visible',{method:'PATCH',headers:{apikey:KEY,Authorization:'Bearer '+token,'Content-Type':'application/json',Prefer:'return=representation'},body:JSON.stringify({program_logo_visible:next})});if(!r.ok)throw Error('Save failed');const row=(await r.json())[0];if(row?.program_logo_visible!==next)throw Error('Save not verified');applyVisibility(next);}catch(e){alert('Could not save logo visibility. Please try again.');}finally{b.disabled=false;}}
   async function loadLogo(){
     try{
-      const r=await fetch(`${API}/rest/v1/site_content?id=eq.1&select=program_logo_url`,{headers:{apikey:KEY,Authorization:`Bearer ${KEY}`}});
+      const r=await fetch(`${API}/rest/v1/site_content?id=eq.1&select=program_logo_url,program_logo_visible`,{headers:{apikey:KEY,Authorization:`Bearer ${KEY}`}});
       if(!r.ok)return;
       const row=(await r.json())[0];
-      if(row?.program_logo_url&&logo())logo().src=row.program_logo_url;
+      if(row?.program_logo_url&&logo())logo().src=row.program_logo_url; if(typeof row?.program_logo_visible==='boolean'){loaded=true;applyVisibility(row.program_logo_visible);}
     }catch(e){console.warn('[Twin Arc] Program logo load skipped',e);}
   }
 
@@ -58,7 +61,7 @@
     const panel=document.querySelector('#program .agency-founder-panel');
     if(!panel||document.querySelector('#program .program-logo-edit-btn'))return;
     const b=document.createElement('button');b.type='button';b.className='program-logo-edit-btn';b.textContent='✎ Edit Card Logo';b.onclick=chooseLogo;
-    panel.insertAdjacentElement('afterend',b);
+    const controls=document.createElement('div');controls.className='program-logo-controls';const toggle=document.createElement('button');toggle.type='button';toggle.className='program-logo-edit-btn program-logo-toggle';toggle.textContent='Hide Logo';toggle.disabled=true;toggle.onclick=toggleLogo;controls.append(b,toggle);panel.insertAdjacentElement('afterend',controls);const caption=panel.querySelector('.agency-founder-caption');const logoSide=panel.querySelector('.agency-logo-side');if(caption&&logoSide)caption.prepend(logoSide);
   }
 
   function syncOwner(){document.body.classList.toggle('site-owner-unlocked',owner());}
