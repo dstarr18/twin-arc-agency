@@ -86,3 +86,14 @@
 #program .agency-founder-caption h3{font-size:var(--program-caption-size,22px)!important;line-height:1.2!important;overflow-wrap:anywhere;min-width:0}
 #program .agency-founder-caption{min-height:120px!important}
 @media(max-width:480px){#program .agency-founder-caption .agency-logo-side{width:90px!important;height:90px!important;flex-basis:90px!important}#program .agency-logo-side img{width:90px!important;height:90px!important}}
+
+#program .agency-founder-caption.program-three-lines{display:flex!important;flex-direction:column!important;gap:8px!important;height:auto!important;min-height:0!important;padding:12px 0!important}
+#program .program-three-lines .agency-logo-side{width:var(--program-logo-size,120px)!important;height:var(--program-logo-size,120px)!important;flex:none!important}
+#program .program-three-lines .agency-logo-side img{width:100%!important;height:100%!important;max-width:100%!important;max-height:100%!important}
+#program .program-three-lines:has(.program-caption-stack)>:is(h3,p){display:none!important}
+#program .program-caption-stack{display:flex;flex-direction:column;gap:8px;max-width:100%;text-align:center;font-weight:700;overflow-wrap:anywhere}
+.program-caption-dialog{background:#19132e;color:white;border:1px solid #9469ee;border-radius:16px;padding:20px;width:min(520px,90vw);max-height:85vh;overflow:auto}
+.program-caption-dialog form,.program-caption-dialog fieldset{display:grid;gap:10px}
+.program-caption-dialog label{display:flex;justify-content:space-between;gap:10px;align-items:center}
+.program-caption-dialog input,.program-caption-dialog select{max-width:65%;color:white;background:#30244c;border:1px solid #9469ee;padding:6px;border-radius:5px}
+.program-caption-dialog button{padding:10px;background:#5631a2;color:white;border:0;border-radius:8px}
