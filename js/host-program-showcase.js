@@ -98,11 +98,11 @@
     const ranks=Array.from({length:10},(_,i)=>sorted.find(r=>r.sort_order===100+i)||{id:10001+i,sort_order:100+i,title:'',caption:'',photo_url:null});
     const special=sorted.find(r=>r.sort_order===110)||{id:10011,sort_order:110,title:'Special Recognition',caption:'',photo_url:null};
     const announcements=sorted.filter(r=>r.sort_order>=20&&r.sort_order<=70);
-    const card=(r,label)=>`<article class="recognition-card"><h4>${esc(label)}</h4><div class="recognition-media program-announcement-media">${r.photo_url?`<img src="${esc(r.photo_url)}" alt="${esc(r.title)}">`:'<span>Photo coming soon</span>'}</div><strong>${esc(r.title||'')}</strong><p>${esc(r.caption||'')}</p><div class="program-card-actions"><button class="mini-btn" data-showcase-edit="${r.id}">Upload / Edit</button></div></article>`;
-    grid.innerHTML=`<h3>Top 10 Hosts of the Week</h3><div class="recognition-ranks">${ranks.map((r,i)=>card(r,'TOP '+(i+1))).join('')}</div><div class="recognition-lower"><div><h3>Special Recognition</h3>${card(special,'Weekly Winner')}</div><div class="program-announcements"><h3>Announcements</h3><div class="recognition-announcements">${announcements.map((r,i)=>card(r,'Announcement '+(i+1))).join('')}</div></div></div>`;
+    const card=(r,label)=>`<article class="recognition-card"><h4>${esc(label)}</h4><div class="recognition-media program-announcement-media">${r.photo_url?`<img src="${esc(r.photo_url)}" alt="${esc(r.title)}">`:'<span>Photo coming soon</span>'}</div><strong>${esc(r.sort_order===110?'':r.title||'')}</strong><p>${esc(r.caption||'')}</p><div class="program-card-actions"><button class="mini-btn" data-showcase-edit="${r.id}">Upload / Edit</button></div></article>`;
+    grid.innerHTML=`<h3>Top 10 Hosts of the Week</h3><div class="recognition-ranks">${ranks.map((r,i)=>card(r,'TOP '+(i+1))).join('')}</div><div class="recognition-lower"><div><h3>Special Recognition</h3>${card(special,special.title==='Special Recognition'?'Weekly Winner':special.title||'Weekly Winner')}</div><div class="program-announcements"><h3>Announcements</h3><div class="recognition-announcements">${announcements.map((r,i)=>card(r,'Announcement '+(i+1))).join('')}</div></div></div>`;
     grid.querySelectorAll('[data-showcase-edit]').forEach(b=>b.onclick=()=>openModal(Number(b.dataset.showcaseEdit)));
   }
-  function findRow(id){return rows.find(x=>x.id===id)||(id>=10001&&id<=10011?{id,sort_order:id-9901,title:id===10011?'Special Recognition':'Top '+(id-10000),caption:'',photo_url:null}:null);}
+  function findRow(id){return rows.find(x=>x.id===id)||(id>=10001&&id<=10011?{id,sort_order:id-9901,title:id===10011?'Weekly Winner':'Top '+(id-10000),caption:'',photo_url:null}:null);}
 
   async function loadRows(){
     try{
@@ -134,7 +134,7 @@
     const row=findRow(id);if(!row)return;
     $('programShowcaseModalTitle').textContent=row.sort_order>=100?'Edit Recognition':'Edit Announcement';
     $('programShowcaseDelete').hidden=!rows.some(x=>x.id===id);$('programShowcaseDelete').textContent='Clear Slot';
-    $('programShowcaseTitle').value=row.title||'';
+    $('programShowcaseTitle').value=row.sort_order===110&&row.title==='Special Recognition'?'Weekly Winner':row.title||'';
     $('programShowcaseCaption').value=row.caption||'';
     $('programShowcasePhoto').value='';
     const img=$('programShowcasePreview');
@@ -168,7 +168,7 @@
       const slots=rows.filter(x=>x.sort_order>=20&&x.sort_order<=70).sort((a,b)=>a.sort_order-b.sort_order);
       const index=slots.findIndex(x=>x.id===id);
       if(index<0&&row.sort_order<100)throw new Error('Invalid slot.');
-      const payload={title:row.sort_order>=100?(row.sort_order===110?'Special Recognition':'Top '+(row.sort_order-99)):'Announcement '+(index+1),caption:'',photo_url:null,updated_at:new Date().toISOString()};
+      const payload={title:row.sort_order>=100?(row.sort_order===110?'Weekly Winner':'Top '+(row.sort_order-99)):'Announcement '+(index+1),caption:'',photo_url:null,updated_at:new Date().toISOString()};
       $('programShowcaseStatus').textContent='Deleting…';
       const r=await fetch(`${API}/rest/v1/${TABLE}?id=eq.${id}&sort_order=neq.10`,{method:'PATCH',headers:{apikey:KEY,Authorization:`Bearer ${token}`,'Content-Type':'application/json',Prefer:'return=representation'},body:JSON.stringify(payload)});
       if(!r.ok)throw new Error(await r.text());
