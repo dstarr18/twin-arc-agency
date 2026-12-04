@@ -55,3 +55,8 @@
 
 #recognition .recognition-ranks .recognition-card strong{margin-top:23px}
 #recognition .recognition-ranks .recognition-card p{height:33px;min-height:33px}
+
+#recognition .recognition-message{box-sizing:border-box;height:260px;min-height:260px;max-height:260px;position:relative;display:flex;flex-direction:column;overflow:hidden}
+#recognition .recognition-message-text{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain}
+#recognition #recognitionMessageEditor:not([hidden]){position:absolute;inset:12px;display:flex;flex-direction:column;gap:6px;background:#30204e;padding:8px;overflow:auto;z-index:2}
+#recognition #recognitionMessageInput{flex:1;min-height:70px;resize:none}
