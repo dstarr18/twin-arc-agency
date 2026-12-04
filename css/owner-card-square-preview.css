@@ -80,3 +80,9 @@
 #program .agency-logo-side img{width:144px!important;height:144px!important;max-width:144px!important;max-height:144px!important}
 #program .agency-founder-caption:has(.agency-logo-side[hidden]){min-height:80px!important}
 @media(max-width:800px){#program .agency-founder-caption .agency-logo-side{width:110px!important;height:110px!important;flex-basis:110px!important}#program .agency-logo-side img{width:110px!important;height:110px!important;max-width:110px!important;max-height:110px!important}}
+
+#program .agency-founder-caption .agency-logo-side{width:120px!important;height:120px!important;flex:0 0 120px!important}
+#program .agency-logo-side img{width:120px!important;height:120px!important;max-width:120px!important;max-height:120px!important}
+#program .agency-founder-caption h3{font-size:var(--program-caption-size,22px)!important;line-height:1.2!important;overflow-wrap:anywhere;min-width:0}
+#program .agency-founder-caption{min-height:120px!important}
+@media(max-width:480px){#program .agency-founder-caption .agency-logo-side{width:90px!important;height:90px!important;flex-basis:90px!important}#program .agency-logo-side img{width:90px!important;height:90px!important}}
