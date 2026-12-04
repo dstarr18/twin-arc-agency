@@ -63,3 +63,7 @@
 
 #recognition .recognition-message{height:auto;min-height:420px;max-height:none;overflow:visible}
 #recognition .recognition-message-text{flex:1;overflow:visible;min-height:0}
+
+#recognition .recognition-lower .recognition-card p{margin-top:18px;height:33px;min-height:33px}
+#announcements .recognition-card strong{margin-top:23px}
+#announcements .recognition-card p{height:33px;min-height:33px}
