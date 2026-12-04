@@ -47,3 +47,8 @@
 #announcements .recognition-card p,#recognition .recognition-lower .recognition-card p{font-size:12px;line-height:16px;height:48px;min-height:48px;margin:3px 0 8px;overflow:auto}
 #announcements .program-card-actions,#recognition .recognition-lower .program-card-actions{margin-top:auto;padding-top:6px}
 @media(max-width:700px){#recognition .recognition-lower{grid-template-columns:1fr}}
+
+#recognition .recognition-message{margin:24px 0;padding:24px;border:1px solid #8060ad;border-radius:16px;background:#30204e;text-align:center;min-height:160px}
+#recognition .recognition-message-text{white-space:pre-wrap;overflow-wrap:anywhere;font-size:18px;line-height:1.65;min-height:100px}
+#recognition #recognitionMessageInput{box-sizing:border-box;width:100%;min-height:160px;resize:vertical;font:inherit;color:inherit;background:#151127;border:1px solid #8060ad;border-radius:8px;padding:12px}
+#recognition #recognitionMessageEditor[hidden]{display:none!important}
