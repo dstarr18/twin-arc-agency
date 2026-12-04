@@ -38,7 +38,7 @@
     const showcaseCss=document.createElement('link');showcaseCss.rel='stylesheet';showcaseCss.href='css/host-program-showcase-fullfit.css?v=20261203recognition10';showcaseCss.setAttribute('data-twin-arc-showcase-fullfit','true');document.head.appendChild(showcaseCss);
   }
   if(!document.querySelector('link[data-twin-arc-owner-card-square]')){
-    const ownerCardCss=document.createElement('link');ownerCardCss.rel='stylesheet';ownerCardCss.href='css/owner-card-square-preview.css?v=20261203fontadjust';ownerCardCss.setAttribute('data-twin-arc-owner-card-square','true');document.head.appendChild(ownerCardCss);
+    const ownerCardCss=document.createElement('link');ownerCardCss.rel='stylesheet';ownerCardCss.href='css/owner-card-square-preview.css?v=20261204captionlines';ownerCardCss.setAttribute('data-twin-arc-owner-card-square','true');document.head.appendChild(ownerCardCss);
   }
   if(!document.querySelector('link[data-twin-arc-owner-security]')){
     const securityCss=document.createElement('link');securityCss.rel='stylesheet';securityCss.href='css/owner-security.css';securityCss.setAttribute('data-twin-arc-owner-security','true');document.head.appendChild(securityCss);
@@ -71,7 +71,7 @@
   }
   function load(src,next){const s=document.createElement('script');s.src=src;s.onload=()=>next&&next();s.onerror=()=>console.error('[Twin Arc] Failed to load',src);document.head.appendChild(s);}
   load('js/page-content-editor-v2.js?v=20261101b');
-  load('js/program-card-logo-editor.js?v=20261203fontadjust');
+  load('js/program-card-logo-editor.js?v=20261204captionlines');
   load('js/owner-page-edit-ui-fix.js?v=20261101b');
   load('js/safe-page-navigation-v2.js?v=20261203recognition10');
   load('js/host-program-edit-position-fix.js?v=20261101a');
