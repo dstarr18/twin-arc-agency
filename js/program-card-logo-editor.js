@@ -20,12 +20,14 @@
   let visible=true,loaded=false;
   function applyVisibility(value){visible=value;const el=logo()?.closest('.agency-logo-side');if(el)el.hidden=!value;const b=document.querySelector('#program .program-logo-toggle');if(b){b.textContent=value?'Hide Logo':'Show Logo';b.disabled=!loaded;}}
   async function toggleLogo(){if(!owner()||!loaded)return;const token=typeof getOwnerAccessToken==='function'?await getOwnerAccessToken():null;if(!token){alert('Please sign in again.');return;}const b=document.querySelector('#program .program-logo-toggle');b.disabled=true;try{const next=!visible;const r=await fetch(API+'/rest/v1/site_content?id=eq.1&select=program_logo_visible',{method:'PATCH',headers:{apikey:KEY,Authorization:'Bearer '+token,'Content-Type':'application/json',Prefer:'return=representation'},body:JSON.stringify({program_logo_visible:next})});if(!r.ok)throw Error('Save failed');const row=(await r.json())[0];if(row?.program_logo_visible!==next)throw Error('Save not verified');applyVisibility(next);}catch(e){alert('Could not save logo visibility. Please try again.');}finally{b.disabled=false;}}
+  function applyFont(n){document.querySelector('#program .agency-founder-caption')?.style.setProperty('--program-caption-size',n+'px');const b=document.querySelector('#program .program-font-size');if(b){b.dataset.size=n;b.disabled=false;}}
+  async function editFont(){if(!owner())return;const b=document.querySelector('#program .program-font-size');const raw=prompt('Caption font size (14–48 px)',b.dataset.size||'22');if(raw===null)return;const n=Number(raw);if(!Number.isInteger(n)||n<14||n>48){alert('Enter a whole number from 14 to 48.');return;}const token=typeof getOwnerAccessToken==='function'?await getOwnerAccessToken():null;if(!token){alert('Please sign in again.');return;}b.disabled=true;try{const r=await fetch(API+'/rest/v1/site_content?id=eq.1&select=program_caption_font_size',{method:'PATCH',headers:{apikey:KEY,Authorization:'Bearer '+token,'Content-Type':'application/json',Prefer:'return=representation'},body:JSON.stringify({program_caption_font_size:n})});if(!r.ok||(await r.json())[0]?.program_caption_font_size!==n)throw Error('Save failed');applyFont(n);}catch(e){alert('Could not save font size. Please try again.');}finally{b.disabled=false;}}
   async function loadLogo(){
     try{
-      const r=await fetch(`${API}/rest/v1/site_content?id=eq.1&select=program_logo_url,program_logo_visible`,{headers:{apikey:KEY,Authorization:`Bearer ${KEY}`}});
+      const r=await fetch(`${API}/rest/v1/site_content?id=eq.1&select=program_logo_url,program_logo_visible,program_caption_font_size`,{headers:{apikey:KEY,Authorization:`Bearer ${KEY}`}});
       if(!r.ok)return;
       const row=(await r.json())[0];
-      if(row?.program_logo_url&&logo())logo().src=row.program_logo_url; if(typeof row?.program_logo_visible==='boolean'){loaded=true;applyVisibility(row.program_logo_visible);}
+      if(row?.program_logo_url&&logo())logo().src=row.program_logo_url; if(typeof row?.program_logo_visible==='boolean'){loaded=true;applyVisibility(row.program_logo_visible);if(Number.isInteger(row.program_caption_font_size))applyFont(row.program_caption_font_size);}
     }catch(e){console.warn('[Twin Arc] Program logo load skipped',e);}
   }
 
@@ -61,7 +63,7 @@
     const panel=document.querySelector('#program .agency-founder-panel');
     if(!panel||document.querySelector('#program .program-logo-edit-btn'))return;
     const b=document.createElement('button');b.type='button';b.className='program-logo-edit-btn';b.textContent='✎ Edit Card Logo';b.onclick=chooseLogo;
-    const controls=document.createElement('div');controls.className='program-logo-controls';const toggle=document.createElement('button');toggle.type='button';toggle.className='program-logo-edit-btn program-logo-toggle';toggle.textContent='Hide Logo';toggle.disabled=true;toggle.onclick=toggleLogo;controls.append(b,toggle);panel.insertAdjacentElement('afterend',controls);const caption=panel.querySelector('.agency-founder-caption');const logoSide=panel.querySelector('.agency-logo-side');if(caption&&logoSide)caption.prepend(logoSide);
+    const controls=document.createElement('div');controls.className='program-logo-controls';const toggle=document.createElement('button');toggle.type='button';toggle.className='program-logo-edit-btn program-logo-toggle';toggle.textContent='Hide Logo';toggle.disabled=true;toggle.onclick=toggleLogo;const font=document.createElement('button');font.type='button';font.className='program-logo-edit-btn program-font-size';font.textContent='Font Size';font.disabled=true;font.onclick=editFont;controls.append(b,toggle,font);panel.insertAdjacentElement('afterend',controls);const caption=panel.querySelector('.agency-founder-caption');const logoSide=panel.querySelector('.agency-logo-side');if(caption&&logoSide)caption.prepend(logoSide);
   }
 
   function syncOwner(){document.body.classList.toggle('site-owner-unlocked',owner());}
