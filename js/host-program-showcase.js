@@ -64,11 +64,11 @@
     wrap.innerHTML=`
       <div class="program-showcase-head">
         <p class="eyebrow">CELEBRATING EXCELLENCE</p>
-        <h3>Recognition & Announcements</h3>
-        <p>Celebrating our weekly top hosts, special recognition and agency updates.</p>
+        <h3>Recognition</h3>
+        <p>Celebrating our weekly top hosts and special recognition.</p>
       </div>
       <div class="program-showcase-layout" id="programShowcaseGrid"></div>`;
-    program.appendChild(wrap);
+    program.appendChild(wrap);const ann=$('announcements');if(ann)ann.innerHTML='<div class="program-showcase-head"><h3>Announcements</h3></div><div class="program-announcements" id="announcementPanel"><div id="announcementGrid" class="recognition-announcements"></div></div>';
     return true;
   }
 
@@ -95,12 +95,20 @@
     const grid=$('programShowcaseGrid');
     if(!grid)return;
     const sorted=[...rows].sort((a,b)=>a.sort_order-b.sort_order);
-    const ranks=Array.from({length:10},(_,i)=>sorted.find(r=>r.sort_order===100+i)||{id:10001+i,sort_order:100+i,title:'',caption:'',photo_url:null});
+    const count=Math.max(1,Math.min(10,Number(sorted.find(r=>r.id===10012)?.caption)||10));
+    const ranks=Array.from({length:count},(_,i)=>sorted.find(r=>r.sort_order===100+i)||{id:10001+i,sort_order:100+i,title:'',caption:'',photo_url:null});
     const special=sorted.find(r=>r.sort_order===110)||{id:10011,sort_order:110,title:'Special Recognition',caption:'',photo_url:null};
     const announcements=sorted.filter(r=>r.sort_order>=20&&r.sort_order<=70);
     const card=(r,label)=>`<article class="recognition-card"><h4>${esc(label)}</h4><div class="recognition-media program-announcement-media">${r.photo_url?`<img src="${esc(r.photo_url)}" alt="${esc(r.title)}">`:'<span>Photo coming soon</span>'}</div><strong>${esc(r.sort_order===110?'':r.title||'')}</strong><p>${esc(r.caption||'')}</p><div class="program-card-actions"><button class="mini-btn" data-showcase-edit="${r.id}">Upload / Edit</button></div></article>`;
-    grid.innerHTML=`<h3>Top 10 Hosts of the Week</h3><div class="recognition-ranks">${ranks.map((r,i)=>card(r,'TOP '+(i+1))).join('')}</div><div class="recognition-lower"><div><h3>Special Recognition</h3>${card(special,special.title==='Special Recognition'?'Weekly Winner':special.title||'Weekly Winner')}</div><div class="program-announcements"><h3>Announcements</h3><div class="recognition-announcements">${announcements.map((r,i)=>card(r,'Announcement '+(i+1))).join('')}</div></div></div>`;
-    grid.querySelectorAll('[data-showcase-edit]').forEach(b=>b.onclick=()=>openModal(Number(b.dataset.showcaseEdit)));
+    grid.innerHTML=`<h3>Top ${count} Hosts of the Week</h3><div class="program-card-actions ranking-controls"><button class="mini-btn" id="removeRank" ${count<=1?'disabled':''}>− Remove Box</button><button class="mini-btn" id="addRank" ${count>=10?'disabled':''}>+ Add Box</button><span id="rankStatus" role="status"></span></div><div class="recognition-ranks">${ranks.map((r,i)=>card(r,'TOP '+(i+1))).join('')}</div><div class="recognition-lower"><div><h3>Special Recognition</h3>${card(special,special.title==='Special Recognition'?'Weekly Winner':special.title||'Weekly Winner')}</div></div>`;
+    const ann=$('announcementGrid');if(ann)ann.innerHTML=announcements.map((r,i)=>card(r,'Announcement '+(i+1))).join('');
+    $('removeRank').onclick=()=>saveCount(count-1);$('addRank').onclick=()=>saveCount(count+1);
+    document.querySelectorAll('#recognition [data-showcase-edit],#announcements [data-showcase-edit]').forEach(b=>b.onclick=()=>openModal(Number(b.dataset.showcaseEdit)));
+  }
+  async function saveCount(count){
+    if(!owner()||count<1||count>10)return;
+    const buttons=[$('removeRank'),$('addRank')];buttons.forEach(b=>b.disabled=true);
+    try{const token=await getOwnerAccessToken();if(!token)throw Error('Owner session expired');const existing=rows.some(r=>r.id===10012);const payload={id:10012,sort_order:111,title:'Visible ranking count',caption:String(count),updated_at:new Date().toISOString()};const r=await fetch(`${API}/rest/v1/${TABLE}${existing?'?id=eq.10012':''}`,{method:existing?'PATCH':'POST',headers:{apikey:KEY,Authorization:`Bearer ${token}`,'Content-Type':'application/json',Prefer:'return=representation'},body:JSON.stringify(payload)});if(!r.ok)throw Error(await r.text());const row=(await r.json())[0];if(row?.id!==10012||Number(row.caption)!==count)throw Error('Save not verified');rows=rows.filter(x=>x.id!==10012).concat(row);render();}catch(e){$('rankStatus').textContent=e.message;buttons[0].disabled=count===0;buttons[1].disabled=false;}
   }
   function findRow(id){return rows.find(x=>x.id===id)||(id>=10001&&id<=10011?{id,sort_order:id-9901,title:id===10011?'Weekly Winner':'Top '+(id-10000),caption:'',photo_url:null}:null);}
 
