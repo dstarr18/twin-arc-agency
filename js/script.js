@@ -70,7 +70,7 @@
     };
   }
   function load(src,next){const s=document.createElement('script');s.src=src;s.onload=()=>next&&next();s.onerror=()=>console.error('[Twin Arc] Failed to load',src);document.head.appendChild(s);}
-  load('js/page-content-editor-v2.js?v=20261101b');
+  load('js/page-content-editor-v2.js?v=20261204hidecopy');
   load('js/program-card-logo-editor.js?v=20261204captionlines');
   load('js/owner-page-edit-ui-fix.js?v=20261101b');
   load('js/safe-page-navigation-v2.js?v=20261203recognition10');
