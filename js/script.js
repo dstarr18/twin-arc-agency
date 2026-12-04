@@ -35,7 +35,7 @@
     const brandCss=document.createElement('link');brandCss.rel='stylesheet';brandCss.href='css/brand-centered.css';brandCss.setAttribute('data-twin-arc-brand-centered','true');document.head.appendChild(brandCss);
   }
   if(!document.querySelector('link[data-twin-arc-showcase-fullfit]')){
-    const showcaseCss=document.createElement('link');showcaseCss.rel='stylesheet';showcaseCss.href='css/host-program-showcase-fullfit.css?v=20261203recognition8';showcaseCss.setAttribute('data-twin-arc-showcase-fullfit','true');document.head.appendChild(showcaseCss);
+    const showcaseCss=document.createElement('link');showcaseCss.rel='stylesheet';showcaseCss.href='css/host-program-showcase-fullfit.css?v=20261203recognition9';showcaseCss.setAttribute('data-twin-arc-showcase-fullfit','true');document.head.appendChild(showcaseCss);
   }
   if(!document.querySelector('link[data-twin-arc-owner-card-square]')){
     const ownerCardCss=document.createElement('link');ownerCardCss.rel='stylesheet';ownerCardCss.href='css/owner-card-square-preview.css?v=20261101d';ownerCardCss.setAttribute('data-twin-arc-owner-card-square','true');document.head.appendChild(ownerCardCss);
@@ -73,9 +73,9 @@
   load('js/page-content-editor-v2.js?v=20261101b');
   load('js/program-card-logo-editor.js?v=20261101d');
   load('js/owner-page-edit-ui-fix.js?v=20261101b');
-  load('js/safe-page-navigation-v2.js?v=20261203recognition8');
+  load('js/safe-page-navigation-v2.js?v=20261203recognition9');
   load('js/host-program-edit-position-fix.js?v=20261101a');
-  load('js/host-program-showcase.js?v=20261203recognition8');
+  load('js/host-program-showcase.js?v=20261203recognition9');
   load('js/announcement-photo-lightbox.js?v=20261101a');
   load('js/host-program-notes.js?v=20261101a');
   load('js/script-core-v11.js?v=20261203safe',()=>{
