@@ -52,3 +52,5 @@
   #program .agency-logo-side{left:12px!important;bottom:8px!important;width:124px!important;height:108px!important;}
   #program .agency-logo-side img{width:118px!important;height:102px!important;max-width:118px!important;max-height:102px!important;}
 }
+
+@media(min-width:801px){#program.section.split{grid-template-columns:minmax(0, .85fr) minmax(0,1.15fr)!important;gap:40px!important}#program .agency-founder-panel{width:100%!important;max-width:730px!important;justify-self:center!important}#program .program-logo-edit-btn{grid-column:2;justify-self:end}}
