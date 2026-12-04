@@ -1,6 +1,6 @@
 // Twin Arc Agency — safe separate-page navigation.
 (function(){
-  const groups={home:['home'],about:['about'],hosts:['hosts'],performance:['performance'],recognition:['recognition'],program:['program'],events:['events'],highlights:['live-highlights'],join:['join']};
+  const groups={home:['home'],about:['about'],hosts:['hosts'],performance:['performance'],recognition:['recognition'],announcements:['announcements'],program:['program'],events:['events'],highlights:['live-highlights'],join:['join']};
   const routeForId=id=>id==='live-highlights'?'highlights':groups[id]?id:null;
   function allSections(){return Array.from(document.querySelectorAll('main > section')).filter(s=>s.id);}
   function reveal(section){section.querySelectorAll('.reveal').forEach(el=>el.classList.add('visible'));}
